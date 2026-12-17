@@ -16,14 +16,31 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
+import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        splashScreen.setOnExitAnimationListener { splashScreenView ->
+            val icon = splashScreenView.iconView
+            if (icon is ImageView) icon.setImageResource(R.mipmap.ic_launcher)
+            icon.scaleX = 0.1f
+            icon.scaleY = 0.1f
+            icon.animate()
+                .scaleX(1.0f).scaleY(1.0f)
+                .setDuration(500)
+                .setInterpolator(OvershootInterpolator(2.0f))
+                .withEndAction { splashScreenView.remove() }
+                .start()
+        }
 
         auth = FirebaseAuth.getInstance()
 
